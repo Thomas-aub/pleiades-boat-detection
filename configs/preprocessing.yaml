@@ -99,8 +99,8 @@ annotations:
 # ---------------------------------------------------------------------------
 split:
   train_ratio: 0.70
-  val_ratio: 0.15
-  test_ratio: 0.15
+  val_ratio: 0.30
+  test_ratio: 0.00
 
   priority_class_ids: [0]  # classes balanced more aggressively across splits
   priority_weight: 5.0

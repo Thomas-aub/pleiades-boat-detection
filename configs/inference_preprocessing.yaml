@@ -1,0 +1,62 @@
+# =============================================================================
+# configs/inference_preprocessing.yaml
+# =============================================================================
+# Configuration for the inference preprocessing pipeline.
+#
+# Pipeline stages (run in this order, see scripts/inference_preprocessing.py)
+# -------------------------------------------------------------------
+#   1  image_enhancement - percentile stretch + gamma, then upsampling
+#      (reuses src/vessels_detect/preprocessing/image_enhancement.py)
+#   2  slicing           - tiling of each enhanced image (no labels yet)
+#      (reuses src/vessels_detect/preprocessing/slicing.py)
+#   3  tile_registry     - records tile -> source image + georeferencing
+#      into geodata.csv (src/vessels_detect/inference/tile_registry.py)
+# =============================================================================
+
+# ---------------------------------------------------------------------------
+# I/O paths (relative to project root, or absolute)
+# ---------------------------------------------------------------------------
+paths:
+  raw_dir: "data/pansharpened"                    # source GeoTIFFs to run inference on
+  enhanced_dir: "data/inference/enhanced"           # output of image_enhancement
+  tiled_dir: "data/inference/tiled"                 # output of slicing
+  geodata_csv: "data/inference/tiled/geodata.csv"   # tile -> source image registry
+
+# ---------------------------------------------------------------------------
+# Pipeline-level settings
+# ---------------------------------------------------------------------------
+pipeline:
+  ram_per_worker_gb: 4.0   # peak RAM one worker needs while processing a single GeoTIFF
+
+# ---------------------------------------------------------------------------
+# Stage 1a - Radiometric normalisation (percentile stretch + gamma)
+# Keep these identical to configs/preprocessing.yaml so inference imagery
+# matches the domain the model was trained on.
+# ---------------------------------------------------------------------------
+radiometric:
+  lo_percentile: 1.0
+  hi_percentile: 99.9
+  gamma: 0.8
+  bands: [1, 2, 3]        # 1-based RGB band indices; strictly 3 for CLAHE
+  compress: "lzw"
+
+# ---------------------------------------------------------------------------
+# Stage 1b - Spatial upsampling
+# ---------------------------------------------------------------------------
+spatial:
+  upscale_ratio: 2
+  interpolation: "cubic"  # lanczos | cubic | bilinear | nearest
+  compress: "lzw"
+
+# ---------------------------------------------------------------------------
+# Stage 2 - Tiling
+# ---------------------------------------------------------------------------
+tiling:
+  split_name: "tiles"       # output sub-directory name (no train/val/test at inference)
+  tile_size: 1536            # must match training.imgsz in configs/train.yaml
+  overlap: 0
+  compress: "lzw"
+  min_visible_frac: 0.10     # unused (no labels at inference time); kept for
+                              # parity with slicing.slice_image's signature
+  images_subdir: "images"
+  labels_subdir: "labels"    # empty label files are written here and can be ignored

@@ -1,0 +1,24 @@
+# =============================================================================
+# configs/inference.yaml
+# =============================================================================
+# Configuration for running a trained YOLO-OBB checkpoint on pre-tiled
+# inference imagery and exporting georeferenced detections.
+#
+# Expects scripts/inference_preprocessing.py to have already produced the
+# tiled images and geodata.csv referenced under `paths` below.
+# =============================================================================
+
+model:
+  weights: "weights/best.pt"   # overridable with --weights on the CLI
+
+paths:
+  tiled_images_dir: "data/inference/tiled/images/tiles"
+  geodata_csv: "data/inference/tiled/geodata.csv"
+  predictions_dir: "data/inference/predictions"   # raw YOLO .txt output
+  geojson_dir: "data/inference/geojson"           # final per-source-image .geojson
+
+predict:
+  imgsz: 1536      # should match tiling.tile_size in inference_preprocessing.yaml
+  conf: 0.25
+  iou: 0.45
+  device: 0        # GPU index, or "cpu", or [0, 1] for multi-GPU

@@ -122,10 +122,6 @@ def apply_radiometric_correction(
     ``lo_percentile == 0`` and ``hi_percentile == 100``, since that range
     means "no clipping" - i.e. the stretch would be a no-op anyway.
     """
-    if lo_percentile == 0 and hi_percentile == 100:
-        logger.info("  [enhance] radiometric stretch skipped (lo=0, hi=100): %s", src_path.name)
-        shutil.copy2(src_path, dst_path)
-        return
 
     with rasterio.open(src_path) as src:
         band_indices = _select_band_indices(src.count, bands)
